@@ -1,0 +1,22 @@
+[
+  "Unique Received From Addresses",
+  "min value received",
+  "max value received",
+  "avg val received",
+  "min val sent",
+  "avg val sent",
+  "total transactions (including tnx to create contract",
+  "total ether received",
+  "total ether balance",
+  "in_degree_proxy",
+  "out_degree_proxy",
+  "pagerank_proxy",
+  "betweenness_proxy",
+  "clustering_proxy",
+  "flow_retention_ratio",
+  "Avg min between sent tnx",
+  "Avg min between received tnx",
+  "Time Diff between first and last (Mins)",
+  "tx_frequency_per_day",
+  "sweep_asymmetry"
+]

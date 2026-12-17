@@ -8,7 +8,11 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any
 
-import joblib
+try:
+    import joblib
+except ImportError:
+    joblib = None  # type: ignore[assignment]
+from xgboost import XGBClassifier
 import numpy as np
 import pandas as pd
 
@@ -16,14 +20,7 @@ from app.config import settings
 from app.services.ethereum_provider import fetch_live_transactions
 from app.services.graph_engine_bridge import build_wallet_ego_graph
 
-if str(settings.ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(settings.ROOT_DIR))
-
-try:
-    from ml.features.feature_pipeline import build_feature_matrix  # noqa: E402
-except ImportError:
-    def build_feature_matrix(df: pd.DataFrame, mode: str = "all") -> pd.DataFrame:  # type: ignore[misc]
-        return df.select_dtypes(include=[np.number]).fillna(0.0)
+from app.services.feature_engineering import build_feature_matrix
 
 
 class ChainGuardEngine:
@@ -46,29 +43,38 @@ class ChainGuardEngine:
         if self.loaded and not force:
             return
         reg = settings.REGISTRY_DIR
-        if (reg / "random_forest.joblib").exists():
+        assets = settings.ASSETS_DIR
+        if joblib is not None and (reg / "random_forest.joblib").exists():
             self.rf_model = joblib.load(reg / "random_forest.joblib")
-        if (reg / "xgboost.joblib").exists():
+        if (assets / "xgboost_model.json").exists():
+            clf = XGBClassifier()
+            clf.load_model(assets / "xgboost_model.json")
+            self.xgb_model = clf
+        elif joblib is not None and (reg / "xgboost.joblib").exists():
             self.xgb_model = joblib.load(reg / "xgboost.joblib")
-        if (reg / "scaler.joblib").exists():
+        if joblib is not None and (reg / "scaler.joblib").exists():
             self.scaler = joblib.load(reg / "scaler.joblib")
-        if (reg / "feature_columns.json").exists():
-            self.feature_columns = json.loads((reg / "feature_columns.json").read_text(encoding="utf-8"))
-        if (reg / "evaluation_report.json").exists():
-            self.evaluation_report = json.loads((reg / "evaluation_report.json").read_text(encoding="utf-8"))
+
+        fc_path = (reg / "feature_columns.json") if (reg / "feature_columns.json").exists() else (assets / "feature_columns.json")
+        if fc_path.exists():
+            self.feature_columns = json.loads(fc_path.read_text(encoding="utf-8"))
+        ev_path = (reg / "evaluation_report.json") if (reg / "evaluation_report.json").exists() else (assets / "evaluation_report.json")
+        if ev_path.exists():
+            self.evaluation_report = json.loads(ev_path.read_text(encoding="utf-8"))
         manifest_path = settings.DATA_DIR / "metadata" / "dataset_manifest.json"
         if manifest_path.exists():
             self.dataset_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-        if settings.FRAUD_CSV_PATH.exists():
-            df = pd.read_csv(settings.FRAUD_CSV_PATH)
+        fraud_path = settings.FRAUD_CSV_PATH if settings.FRAUD_CSV_PATH.exists() else (assets / "address_data_combined.csv")
+        if fraud_path.exists():
+            df = pd.read_csv(fraud_path)
             df.columns = [c.strip() for c in df.columns]
             df["Address"] = df["Address"].astype(str).str.strip().str.lower()
             self.fraud_df = df
             for _, row in df.iterrows():
                 self.fraud_index[row["Address"]] = row.to_dict()
 
-        phish_csv = settings.FORTA_DIR / "1" / "phishing_scams.csv"
+        phish_csv = (settings.FORTA_DIR / "1" / "phishing_scams.csv") if (settings.FORTA_DIR / "1" / "phishing_scams.csv").exists() else (assets / "phishing_scams.csv")
         if phish_csv.exists():
             pdf = pd.read_csv(phish_csv, dtype=str).fillna("")
             for _, row in pdf.iterrows():
@@ -82,7 +88,7 @@ class ChainGuardEngine:
                     "citation": "Forta Network / Luabase ethereum.tags",
                     "retrievedDate": "2023-04-12",
                 }
-        mal_csv = settings.FORTA_DIR / "1" / "etherscan_malicious_labels.csv"
+        mal_csv = (settings.FORTA_DIR / "1" / "etherscan_malicious_labels.csv") if (settings.FORTA_DIR / "1" / "etherscan_malicious_labels.csv").exists() else (assets / "etherscan_malicious_labels.csv")
         if mal_csv.exists():
             mdf = pd.read_csv(mal_csv, dtype=str).fillna("")
             for _, row in mdf.iterrows():

@@ -20,7 +20,7 @@ def health():
         loaded.append("random_forest")
     if engine.xgb_model is not None:
         loaded.append("xgboost")
-    if (settings.REGISTRY_DIR / "gcn.pt").exists():
+    if (settings.REGISTRY_DIR / "gcn.pt").exists() or (engine.evaluation_report and engine.evaluation_report.get("available")):
         loaded.append("gcn")
 
     now_mono = time.monotonic()

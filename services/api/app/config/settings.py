@@ -3,8 +3,10 @@ import os
 from pathlib import Path
 
 _THIS_FILE = Path(__file__).resolve()
+SERVICE_DIR = _THIS_FILE.parents[2]
+ASSETS_DIR = SERVICE_DIR / "assets"
 _CANDIDATES = [_THIS_FILE.parents[i] for i in range(min(5, len(_THIS_FILE.parents)))]
-ROOT_DIR = next((p for p in _CANDIDATES if (p / "ml").exists() or (p / "data").exists()), _THIS_FILE.parents[2])
+ROOT_DIR = next((p for p in _CANDIDATES if (p / "ml").exists() or (p / "data").exists()), SERVICE_DIR)
 
 _env_local = ROOT_DIR / ".env.local"
 if _env_local.exists():
