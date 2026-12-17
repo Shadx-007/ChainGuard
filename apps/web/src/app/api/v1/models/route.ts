@@ -2,16 +2,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { NextResponse } from 'next/server'
 import { EMPTY_MODEL_TEMPLATES } from '@/lib/data/demo-samples'
-import { buildFastApiHeaders } from '@/lib/api/server-proxy'
+import { buildFastApiHeaders, buildFastApiUrl } from '@/lib/api/server-proxy'
 import type { ModelsEvaluationResponse } from '@/types/api'
 
 export const runtime = 'nodejs'
 
 export async function GET() {
-  const baseUrl = process.env.FASTAPI_BASE_URL
-  if (baseUrl) {
+  const endpoint = buildFastApiUrl('/api/v1/models/metrics')
+  if (endpoint) {
     try {
-      const endpoint = new URL(`${baseUrl.replace(/\/+$/, '')}/api/v1/models/metrics`)
       const res = await fetch(endpoint, {
         headers: buildFastApiHeaders(),
         cache: 'no-store',

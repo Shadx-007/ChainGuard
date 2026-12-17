@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { lookupFortaAddress } from '@/lib/data/forta-datasets'
+import { buildFastApiHeaders, buildFastApiUrl } from '@/lib/api/server-proxy'
 import type { WalletAnalysisResponse } from '@/types/api'
 
 export const runtime = 'nodejs'
@@ -25,21 +26,13 @@ export async function POST(request: Request) {
   }
 
   const address = rawAddress.trim()
-  const baseUrl = process.env.FASTAPI_BASE_URL
-  const bearerToken = process.env.FASTAPI_BEARER_TOKEN
+  const endpoint = buildFastApiUrl('/api/v1/wallet/analyze')
 
-  if (baseUrl) {
+  if (endpoint) {
     try {
-      const endpoint = new URL(`${baseUrl.replace(/\/+$/, '')}/api/v1/wallet/analyze`)
-      const headers: Record<string, string> = {
-        'content-type': 'application/json',
-        accept: 'application/json',
-      }
-      if (bearerToken) headers.authorization = `Bearer ${bearerToken}`
-
       const upstream = await fetch(endpoint, {
         method: 'POST',
-        headers,
+        headers: buildFastApiHeaders({ 'content-type': 'application/json' }),
         body: JSON.stringify({ address }),
         cache: 'no-store',
         signal: AbortSignal.timeout(15000),
@@ -61,7 +54,6 @@ export async function POST(request: Request) {
     }
   }
 
-  // Historical dataset check against bundled Forta/Etherscan registries
   let historicalMatch = null
   try {
     historicalMatch = lookupFortaAddress(address)

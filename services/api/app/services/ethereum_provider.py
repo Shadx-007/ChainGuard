@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 import httpx
-from services.api.app.config import settings
+from app.config import settings
 
 
 def check_ethereum_rpc_block() -> int | None:

@@ -15,7 +15,7 @@ export default function SettingsPage() {
   const rows = [
     {
       name: 'FastAPI Analysis Backend',
-      detail: 'Server-side proxy via FASTAPI_BASE_URL + FASTAPI_BEARER_TOKEN',
+      detail: 'Vercel Service Binding (API_SERVICE_URL) / FASTAPI_BASE_URL + FASTAPI_BEARER_TOKEN',
       ok: Boolean(health?.backendConnected),
       status: health?.backendConnected ? 'ONLINE' : 'NOT CONNECTED',
     },

@@ -1,7 +1,7 @@
 import re
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from services.api.app.services.ml_service import engine
+from app.services.ml_service import engine
 
 router = APIRouter(tags=["wallets"])
 ETH_RE = re.compile(r"^0x[a-fA-F0-9]{40}$")

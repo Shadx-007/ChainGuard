@@ -3,9 +3,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from fastapi import APIRouter
-from services.api.app.config import settings
-from services.api.app.services.ethereum_provider import check_ethereum_rpc_block, check_supabase_connected
-from services.api.app.services.ml_service import engine
+from app.config import settings
+from app.services.ethereum_provider import check_ethereum_rpc_block, check_supabase_connected
+from app.services.ml_service import engine
 
 router = APIRouter(tags=["health"])
 

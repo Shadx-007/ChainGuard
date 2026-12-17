@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { buildFastApiHeaders, buildFastApiUrl } from '@/lib/api/server-proxy'
 
 export const runtime = 'nodejs'
 
@@ -20,31 +21,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'A valid Ethereum address is required.' }, { status: 400 })
   }
 
-  const baseUrl = process.env.FASTAPI_BASE_URL
-  const bearerToken = process.env.FASTAPI_BEARER_TOKEN
-
-  if (!baseUrl || !bearerToken) {
+  const endpoint = buildFastApiUrl('/api/v1/wallet/analyze')
+  if (!endpoint) {
     return NextResponse.json({ error: 'Analysis service is not configured.' }, { status: 503 })
-  }
-
-  let endpoint: URL
-  try {
-    endpoint = new URL(`${baseUrl.replace(/\/+$/, '')}/api/v1/wallet/analyze`)
-    if (!['http:', 'https:'].includes(endpoint.protocol) || endpoint.username || endpoint.password) {
-      throw new Error('Invalid API URL')
-    }
-  } catch {
-    return NextResponse.json({ error: 'Analysis service configuration is invalid.' }, { status: 503 })
   }
 
   try {
     const upstream = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        authorization: `Bearer ${bearerToken}`,
-        'content-type': 'application/json',
-        accept: 'application/json',
-      },
+      headers: buildFastApiHeaders({ 'content-type': 'application/json' }),
       body: JSON.stringify({ address: address.trim() }),
       cache: 'no-store',
       signal: AbortSignal.timeout(15000),

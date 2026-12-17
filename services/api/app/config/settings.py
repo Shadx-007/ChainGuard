@@ -2,9 +2,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-ROOT_DIR = Path(__file__).resolve().parents[4]
+_THIS_FILE = Path(__file__).resolve()
+_CANDIDATES = [_THIS_FILE.parents[i] for i in range(min(5, len(_THIS_FILE.parents)))]
+ROOT_DIR = next((p for p in _CANDIDATES if (p / "ml").exists() or (p / "data").exists()), _THIS_FILE.parents[2])
 
-# Load .env.local if present so standalone uvicorn gets the same config as Next.js
 _env_local = ROOT_DIR / ".env.local"
 if _env_local.exists():
     for _line in _env_local.read_text(encoding="utf-8").splitlines():

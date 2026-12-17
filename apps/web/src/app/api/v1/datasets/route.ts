@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { NextResponse } from 'next/server'
 import { getFortaDatasetIndex } from '@/lib/data/forta-datasets'
-import { buildFastApiHeaders } from '@/lib/api/server-proxy'
+import { buildFastApiHeaders, buildFastApiUrl } from '@/lib/api/server-proxy'
 import type { DatasetProvenanceItem, DatasetsOverviewResponse } from '@/types/api'
 
 export const runtime = 'nodejs'
@@ -56,7 +56,7 @@ export async function GET() {
           legitimateCount: Number(fesevu.benign_count ?? 0),
           unknownCount: 0,
           missingOrDuplicateCount: 0,
-          timeRange: 'Ethereum 2015â€“2025 activity corpus (cached 2015-08 edges: 31,979)',
+          timeRange: 'Ethereum 2015Ã¢â‚¬â€œ2025 activity corpus (cached 2015-08 edges: 31,979)',
           labelDefinition: 'is_scam (1 = scam/phishing, 0 = benign) across contracts & EOAs.',
           processingSteps: [
             'Loaded via datasets.load_dataset("fesevu/ethereum_fraud_dataset_by_activity")',
@@ -77,7 +77,7 @@ export async function GET() {
           name: 'Ethereum Fraud Detection Combined (address_data_combined.csv)',
           originalSource: 'Kaggle Ethereum Fraud Dataset + Etherscan phish-hack accounts',
           retrievalDate: 'Local ML corpus',
-          version: '14,155 labeled accounts Â· 12 behavioural features',
+          version: '14,155 labeled accounts Ã‚Â· 12 behavioural features',
           recordCount: Number(fraudCsv.rows ?? 0),
           uniqueAddresses: Number(fraudCsv.rows ?? 0),
           phishingCount: Number(fraudCsv.fraud_count ?? 0),
@@ -118,7 +118,7 @@ export async function GET() {
             'Verified via datasets.load_dataset("Tommy-DING/crypto-illicit-account-detection-multigraphs")',
             'Integrated with graph-engine/construction/graph_loader.py',
           ],
-          citation: 'Ding et al., CIKM 2024 â€” DIAM Multigraphs',
+          citation: 'Ding et al., CIKM 2024 Ã¢â‚¬â€ DIAM Multigraphs',
           verifiedSource: true,
         })
       }

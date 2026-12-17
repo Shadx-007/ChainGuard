@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server'
-import { buildFastApiHeaders } from '@/lib/api/server-proxy'
+import { buildFastApiHeaders, buildFastApiUrl } from '@/lib/api/server-proxy'
 
 export const runtime = 'nodejs'
 
 export async function GET(request: Request) {
-  const baseUrl = process.env.FASTAPI_BASE_URL
-  if (baseUrl) {
+  const url = new URL(request.url)
+  const endpoint = buildFastApiUrl(`/api/v1/transactions${url.search}`)
+  if (endpoint) {
     try {
-      const url = new URL(request.url)
-      const endpoint = new URL(`${baseUrl.replace(/\/+$/, '')}/api/v1/transactions${url.search}`)
       const res = await fetch(endpoint, {
         headers: buildFastApiHeaders(),
         cache: 'no-store',

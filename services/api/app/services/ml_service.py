@@ -12,14 +12,18 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from services.api.app.config import settings
-from services.api.app.services.ethereum_provider import fetch_live_transactions
-from services.api.app.services.graph_engine_bridge import build_wallet_ego_graph
+from app.config import settings
+from app.services.ethereum_provider import fetch_live_transactions
+from app.services.graph_engine_bridge import build_wallet_ego_graph
 
 if str(settings.ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(settings.ROOT_DIR))
 
-from ml.features.feature_pipeline import build_feature_matrix  # noqa: E402
+try:
+    from ml.features.feature_pipeline import build_feature_matrix  # noqa: E402
+except ImportError:
+    def build_feature_matrix(df: pd.DataFrame, mode: str = "all") -> pd.DataFrame:  # type: ignore[misc]
+        return df.select_dtypes(include=[np.number]).fillna(0.0)
 
 
 class ChainGuardEngine:

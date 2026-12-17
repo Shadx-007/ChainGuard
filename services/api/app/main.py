@@ -7,9 +7,9 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from services.api.app.api.v1 import datasets, experiments, health, models, transactions, wallets
-from services.api.app.config import settings
-from services.api.app.services.ml_service import engine
+from app.api.v1 import datasets, experiments, health, models, transactions, wallets
+from app.config import settings
+from app.services.ml_service import engine
 
 app = FastAPI(
     title="ChainGuard Threat Intelligence API",

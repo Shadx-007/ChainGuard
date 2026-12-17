@@ -1,5 +1,5 @@
 from fastapi import APIRouter, File, HTTPException, UploadFile
-from services.api.app.services.ml_service import engine
+from app.services.ml_service import engine
 
 router = APIRouter(tags=["datasets"])
 
