@@ -1,10 +1,11 @@
-"""Self-contained ChainGuard feature engineering matching ml/features/feature_pipeline.py."""
+"""Zero-dependency pure-Python feature engineering matching ml/features/feature_pipeline.py."""
 
 from __future__ import annotations
-import numpy as np
-import pandas as pd
 
-TRANSACTION_FEATURE_COLS = [
+import math
+from typing import Any
+
+FEATURE_COLUMNS = [
     "Unique Received From Addresses",
     "min value received",
     "max value received",
@@ -14,50 +15,74 @@ TRANSACTION_FEATURE_COLS = [
     "total transactions (including tnx to create contract",
     "total ether received",
     "total ether balance",
-]
-
-TEMPORAL_FEATURE_COLS = [
+    "in_degree_proxy",
+    "out_degree_proxy",
+    "pagerank_proxy",
+    "betweenness_proxy",
+    "clustering_proxy",
+    "flow_retention_ratio",
     "Avg min between sent tnx",
     "Avg min between received tnx",
     "Time Diff between first and last (Mins)",
+    "tx_frequency_per_day",
+    "sweep_asymmetry",
 ]
 
 
-def build_feature_matrix(df: pd.DataFrame, mode: str = "all") -> pd.DataFrame:
-    df_clean = df.copy()
-    df_clean.columns = [c.strip() for c in df_clean.columns]
+def _f(row: dict[str, Any], key: str, default: float = 0.0) -> float:
+    raw = row.get(key)
+    if raw is None or raw == "":
+        return default
+    try:
+        val = float(raw)
+        return default if (math.isnan(val) or math.isinf(val)) else val
+    except (TypeError, ValueError):
+        return default
 
-    tx = df_clean[[c for c in TRANSACTION_FEATURE_COLS if c in df_clean.columns]].fillna(0.0)
 
-    unique_in = df_clean.get("Unique Received From Addresses", pd.Series(0.0, index=df_clean.index)).astype(float)
-    total_tx = df_clean.get("total transactions (including tnx to create contract", pd.Series(0.0, index=df_clean.index)).astype(float)
-    eth_rec = df_clean.get("total ether received", pd.Series(0.0, index=df_clean.index)).astype(float)
-    eth_bal = df_clean.get("total ether balance", pd.Series(0.0, index=df_clean.index)).astype(float)
+def build_feature_dict(row_raw: dict[str, Any]) -> dict[str, float]:
+    row = {str(k).strip(): v for k, v in row_raw.items()}
 
-    gr = pd.DataFrame(index=df_clean.index)
-    gr["in_degree_proxy"] = unique_in
-    gr["out_degree_proxy"] = np.maximum(total_tx - unique_in, 0.0)
-    gr["pagerank_proxy"] = np.log1p(np.maximum(eth_rec, 0.0)) / (1.0 + np.log1p(np.maximum(total_tx, 0.0)))
-    gr["betweenness_proxy"] = (unique_in * np.maximum(total_tx - unique_in, 0.0)) / np.maximum(total_tx ** 2, 1.0)
-    gr["clustering_proxy"] = np.minimum(unique_in / np.maximum(total_tx, 1.0), 1.0)
-    gr["flow_retention_ratio"] = eth_bal / np.maximum(eth_rec, 1e-6)
-    gr = gr.replace([np.inf, -np.inf], 0.0).fillna(0.0)
+    unique_in = _f(row, "Unique Received From Addresses")
+    min_rec = _f(row, "min value received")
+    max_rec = _f(row, "max value received")
+    avg_rec = _f(row, "avg val received")
+    min_sent = _f(row, "min val sent")
+    avg_sent = _f(row, "avg val sent")
+    total_tx = _f(row, "total transactions (including tnx to create contract")
+    eth_rec = _f(row, "total ether received")
+    eth_bal = _f(row, "total ether balance")
+    avg_min_sent = _f(row, "Avg min between sent tnx")
+    avg_min_rec = _f(row, "Avg min between received tnx")
+    span_mins = _f(row, "Time Diff between first and last (Mins)", 1.0)
 
-    tm = df_clean[[c for c in TEMPORAL_FEATURE_COLS if c in df_clean.columns]].copy().fillna(0.0)
-    span_mins = df_clean.get("Time Diff between first and last (Mins)", pd.Series(1.0, index=df_clean.index)).astype(float)
-    tm["tx_frequency_per_day"] = total_tx / np.maximum(span_mins / 1440.0, 1.0 / 24.0)
-    tm = tm.replace([np.inf, -np.inf], 0.0).fillna(0.0)
+    out_deg = max(total_tx - unique_in, 0.0)
+    pagerank_proxy = math.log1p(max(eth_rec, 0.0)) / (1.0 + math.log1p(max(total_tx, 0.0)))
+    betweenness_proxy = (unique_in * out_deg) / max(total_tx ** 2, 1.0)
+    clustering_proxy = min(unique_in / max(total_tx, 1.0), 1.0)
+    flow_retention = eth_bal / max(eth_rec, 1e-6)
+    tx_freq = total_tx / max(span_mins / 1440.0, 1.0 / 24.0)
+    sweep_asym = abs(avg_sent - avg_rec) / max(avg_sent + avg_rec, 1e-6)
 
-    avg_rec = df_clean.get("avg val received", pd.Series(0.0, index=df_clean.index)).astype(float)
-    avg_sent = df_clean.get("avg val sent", pd.Series(0.0, index=df_clean.index)).astype(float)
-    nb = pd.DataFrame(index=df_clean.index)
-    nb["sweep_asymmetry"] = np.abs(avg_sent - avg_rec) / np.maximum(avg_sent + avg_rec, 1e-6)
-    nb = nb.replace([np.inf, -np.inf], 0.0).fillna(0.0)
-
-    if mode == "transaction":
-        return tx
-    if mode == "graph":
-        return pd.concat([gr, nb], axis=1)
-    if mode == "transaction_graph":
-        return pd.concat([tx, gr, nb], axis=1)
-    return pd.concat([tx, gr, tm, nb], axis=1)
+    return {
+        "Unique Received From Addresses": unique_in,
+        "min value received": min_rec,
+        "max value received": max_rec,
+        "avg val received": avg_rec,
+        "min val sent": min_sent,
+        "avg val sent": avg_sent,
+        "total transactions (including tnx to create contract": total_tx,
+        "total ether received": eth_rec,
+        "total ether balance": eth_bal,
+        "in_degree_proxy": unique_in,
+        "out_degree_proxy": out_deg,
+        "pagerank_proxy": pagerank_proxy,
+        "betweenness_proxy": betweenness_proxy,
+        "clustering_proxy": clustering_proxy,
+        "flow_retention_ratio": flow_retention,
+        "Avg min between sent tnx": avg_min_sent,
+        "Avg min between received tnx": avg_min_rec,
+        "Time Diff between first and last (Mins)": span_mins,
+        "tx_frequency_per_day": tx_freq,
+        "sweep_asymmetry": sweep_asym,
+    }

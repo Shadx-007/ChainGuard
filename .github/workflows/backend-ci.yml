@@ -8,5 +8,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -r services/api/requirements.txt pytest
+      - run: pip install -r services/api/requirements.txt networkx scikit-learn xgboost pandas numpy joblib torch pytest
       - run: pytest tests/integration ml/tests graph-engine/tests -v

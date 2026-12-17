@@ -1,15 +1,14 @@
-"""Bridge between FastAPI service and graph-engine NetworkX builders."""
+"""Bridge between FastAPI service and cached fesevu parquet edge slices."""
 
 from __future__ import annotations
 
 from datetime import datetime, timezone
 from typing import Any
-import pandas as pd
 
 
 def build_wallet_ego_graph(
     address: str,
-    fesevu_edges_df: pd.DataFrame | None,
+    fesevu_edges_df: Any | None,
     fesevu_targets: dict[str, dict[str, Any]],
     id_to_addr: dict[int, str],
     forta_index: dict[str, dict[str, Any]],
@@ -21,7 +20,7 @@ def build_wallet_ego_graph(
             "source": "unavailable",
             "nodes": [],
             "edges": [],
-            "note": "No local cached edge slice for this address; connect Etherscan API V2 for live k-hop graph construction.",
+            "note": "No local cached edge slice for this address; querying live Ethereum Mainnet transactions.",
         }
 
     nid = fesevu_targets[addr]["node_id"]

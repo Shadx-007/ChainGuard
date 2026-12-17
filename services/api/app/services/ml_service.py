@@ -1,42 +1,61 @@
-"""Unified ML inference, dataset lookup, live Ethereum provider, and graph service for FastAPI."""
+﻿"""Unified zero-heavy-dependency ML inference, dataset lookup, live Ethereum provider, and graph service."""
 
 from __future__ import annotations
 
+import csv
 import json
-import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any
 
 try:
-    import joblib
+    import pandas as pd  # Only used locally if fesevu parquet files exist
 except ImportError:
-    joblib = None  # type: ignore[assignment]
-from xgboost import XGBClassifier
-import numpy as np
-import pandas as pd
+    pd = None  # type: ignore[assignment]
 
 from app.config import settings
 from app.services.ethereum_provider import fetch_live_transactions
+from app.services.feature_engineering import FEATURE_COLUMNS, build_feature_dict
 from app.services.graph_engine_bridge import build_wallet_ego_graph
+from app.services.pure_xgb import PureXGBoostBinaryClassifier
 
-from app.services.feature_engineering import build_feature_matrix
+
+def _mean(vals: list[float]) -> float:
+    return sum(vals) / len(vals) if vals else 0.0
+
+
+def _mean_gap_minutes(timestamps: list[float]) -> float:
+    if len(timestamps) < 2:
+        return 0.0
+    ordered = sorted(timestamps)
+    diffs = [ordered[i + 1] - ordered[i] for i in range(len(ordered) - 1)]
+    return (sum(diffs) / len(diffs)) / 60.0
+
+
+def _to_float(val: Any, default: float = 0.0) -> float:
+    if val is None or val == "":
+        return default
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return default
+
+
+def _to_int(val: Any, default: int = 0) -> int:
+    return int(_to_float(val, float(default)))
 
 
 class ChainGuardEngine:
     def __init__(self) -> None:
-        self.rf_model = None
-        self.xgb_model = None
-        self.scaler = None
-        self.feature_columns: list[str] = []
+        self.xgb_model: PureXGBoostBinaryClassifier | None = None
+        self.feature_columns: list[str] = list(FEATURE_COLUMNS)
         self.evaluation_report: dict[str, Any] | None = None
         self.dataset_manifest: dict[str, Any] | None = None
-        self.fraud_df: pd.DataFrame | None = None
         self.fraud_index: dict[str, dict[str, Any]] = {}
         self.forta_index: dict[str, dict[str, Any]] = {}
         self.fesevu_targets_index: dict[str, dict[str, Any]] = {}
         self.fesevu_id_to_addr: dict[int, str] = {}
-        self.fesevu_edges_df: pd.DataFrame | None = None
+        self.fesevu_edges_df: Any = None
         self.loaded = False
 
     def load_all(self, force: bool = False) -> None:
@@ -44,16 +63,11 @@ class ChainGuardEngine:
             return
         reg = settings.REGISTRY_DIR
         assets = settings.ASSETS_DIR
-        if joblib is not None and (reg / "random_forest.joblib").exists():
-            self.rf_model = joblib.load(reg / "random_forest.joblib")
-        if (assets / "xgboost_model.json").exists():
-            clf = XGBClassifier()
-            clf.load_model(assets / "xgboost_model.json")
-            self.xgb_model = clf
-        elif joblib is not None and (reg / "xgboost.joblib").exists():
-            self.xgb_model = joblib.load(reg / "xgboost.joblib")
-        if joblib is not None and (reg / "scaler.joblib").exists():
-            self.scaler = joblib.load(reg / "scaler.joblib")
+
+        xgb_json = (assets / "xgboost_model.json") if (assets / "xgboost_model.json").exists() else (reg / "xgboost_model.json")
+        imp_json = (assets / "feature_importances.json") if (assets / "feature_importances.json").exists() else (reg / "feature_importances.json")
+        if xgb_json.exists():
+            self.xgb_model = PureXGBoostBinaryClassifier(xgb_json, imp_json if imp_json.exists() else None)
 
         fc_path = (reg / "feature_columns.json") if (reg / "feature_columns.json").exists() else (assets / "feature_columns.json")
         if fc_path.exists():
@@ -67,58 +81,64 @@ class ChainGuardEngine:
 
         fraud_path = settings.FRAUD_CSV_PATH if settings.FRAUD_CSV_PATH.exists() else (assets / "address_data_combined.csv")
         if fraud_path.exists():
-            df = pd.read_csv(fraud_path)
-            df.columns = [c.strip() for c in df.columns]
-            df["Address"] = df["Address"].astype(str).str.strip().str.lower()
-            self.fraud_df = df
-            for _, row in df.iterrows():
-                self.fraud_index[row["Address"]] = row.to_dict()
+            self.fraud_index.clear()
+            with fraud_path.open("r", encoding="utf-8-sig", newline="") as fh:
+                reader = csv.DictReader(fh)
+                for raw_row in reader:
+                    clean = {str(k).strip(): v for k, v in raw_row.items() if k is not None}
+                    addr = str(clean.get("Address", "")).strip().lower()
+                    if addr:
+                        clean["Address"] = addr
+                        self.fraud_index[addr] = clean
 
         phish_csv = (settings.FORTA_DIR / "1" / "phishing_scams.csv") if (settings.FORTA_DIR / "1" / "phishing_scams.csv").exists() else (assets / "phishing_scams.csv")
         if phish_csv.exists():
-            pdf = pd.read_csv(phish_csv, dtype=str).fillna("")
-            for _, row in pdf.iterrows():
-                addr = row["address"].strip().lower()
-                self.forta_index[addr] = {
-                    "matched": True,
-                    "sourceDataset": "Forta Labelled Datasets — phishing_scams.csv",
-                    "label": row.get("etherscan_labels", "phish-hack"),
-                    "tag": row.get("etherscan_tag", "") or None,
-                    "isContract": row.get("is_contract", "").lower() == "true",
-                    "citation": "Forta Network / Luabase ethereum.tags",
-                    "retrievedDate": "2023-04-12",
-                }
+            with phish_csv.open("r", encoding="utf-8-sig", newline="") as fh:
+                for row in csv.DictReader(fh):
+                    addr = str(row.get("address", "")).strip().lower()
+                    if addr:
+                        self.forta_index[addr] = {
+                            "matched": True,
+                            "sourceDataset": "Forta Labelled Datasets — phishing_scams.csv",
+                            "label": row.get("etherscan_labels") or "phish-hack",
+                            "tag": (row.get("etherscan_tag") or "").strip() or None,
+                            "isContract": (row.get("is_contract") or "").strip().lower() == "true",
+                            "citation": "Forta Network / Luabase ethereum.tags",
+                            "retrievedDate": "2023-04-12",
+                        }
+
         mal_csv = (settings.FORTA_DIR / "1" / "etherscan_malicious_labels.csv") if (settings.FORTA_DIR / "1" / "etherscan_malicious_labels.csv").exists() else (assets / "etherscan_malicious_labels.csv")
         if mal_csv.exists():
-            mdf = pd.read_csv(mal_csv, dtype=str).fillna("")
-            for _, row in mdf.iterrows():
-                addr = row["banned_address"].strip().lower()
-                if addr not in self.forta_index:
-                    self.forta_index[addr] = {
-                        "matched": True,
-                        "sourceDataset": "Forta Labelled Datasets — etherscan_malicious_labels.csv",
-                        "label": row.get("data_source", "etherscan-phish-hack-list"),
-                        "tag": row.get("wallet_tag", "") or None,
-                        "isContract": None,
-                        "citation": "Forta Network / Etherscan Malicious Labels",
-                        "retrievedDate": "2023-04-12",
-                    }
+            with mal_csv.open("r", encoding="utf-8-sig", newline="") as fh:
+                for row in csv.DictReader(fh):
+                    addr = str(row.get("banned_address", "")).strip().lower()
+                    if addr and addr not in self.forta_index:
+                        self.forta_index[addr] = {
+                            "matched": True,
+                            "sourceDataset": "Forta Labelled Datasets — etherscan_malicious_labels.csv",
+                            "label": row.get("data_source") or "etherscan-phish-hack-list",
+                            "tag": (row.get("wallet_tag") or "").strip() or None,
+                            "isContract": None,
+                            "citation": "Forta Network / Etherscan Malicious Labels",
+                            "retrievedDate": "2023-04-12",
+                        }
 
-        targets_p = settings.FESEVU_DIR / "targets_global.parquet"
-        if targets_p.exists():
-            tdf = pd.read_parquet(targets_p)
-            for _, row in tdf.iterrows():
-                addr = str(row["address"]).strip().lower()
-                nid = int(row["node_id"])
-                self.fesevu_id_to_addr[nid] = addr
-                self.fesevu_targets_index[addr] = {
-                    "node_id": nid,
-                    "is_scam": int(row["is_scam"]),
-                    "is_contract": bool(row["is_contract"]),
-                }
-        edges_p = settings.FESEVU_DIR / "edges_2015_08.parquet"
-        if edges_p.exists():
-            self.fesevu_edges_df = pd.read_parquet(edges_p)
+        if pd is not None:
+            targets_p = settings.FESEVU_DIR / "targets_global.parquet"
+            if targets_p.exists():
+                tdf = pd.read_parquet(targets_p)
+                for _, row in tdf.iterrows():
+                    addr = str(row["address"]).strip().lower()
+                    nid = int(row["node_id"])
+                    self.fesevu_id_to_addr[nid] = addr
+                    self.fesevu_targets_index[addr] = {
+                        "node_id": nid,
+                        "is_scam": int(row["is_scam"]),
+                        "is_contract": bool(row["is_contract"]),
+                    }
+            edges_p = settings.FESEVU_DIR / "edges_2015_08.parquet"
+            if edges_p.exists():
+                self.fesevu_edges_df = pd.read_parquet(edges_p)
 
         self.loaded = True
 
@@ -179,25 +199,19 @@ class ChainGuardEngine:
 
         all_ts = sorted(in_ts + out_ts)
         span_mins = (all_ts[-1] - all_ts[0]) / 60.0 if len(all_ts) >= 2 else 1.0
-        avg_sent_gap = (
-            float(np.mean(np.diff(sorted(out_ts))) / 60.0) if len(out_ts) >= 2 else 0.0
-        )
-        avg_rec_gap = (
-            float(np.mean(np.diff(sorted(in_ts))) / 60.0) if len(in_ts) >= 2 else 0.0
-        )
 
         synthetic_row = {
             "Unique Received From Addresses": len(senders),
             "min value received": min(in_vals) if in_vals else 0.0,
             "max value received": max(in_vals) if in_vals else 0.0,
-            "avg val received": float(np.mean(in_vals)) if in_vals else 0.0,
+            "avg val received": _mean(in_vals),
             "min val sent": min(out_vals) if out_vals else 0.0,
-            "avg val sent": float(np.mean(out_vals)) if out_vals else 0.0,
+            "avg val sent": _mean(out_vals),
             "total transactions (including tnx to create contract": len(txs),
             "total ether received": sum(in_vals),
             "total ether balance": max(0.0, sum(in_vals) - sum(out_vals)),
-            "Avg min between sent tnx": avg_sent_gap,
-            "Avg min between received tnx": avg_rec_gap,
+            "Avg min between sent tnx": _mean_gap_minutes(out_ts),
+            "Avg min between received tnx": _mean_gap_minutes(in_ts),
             "Time Diff between first and last (Mins)": max(span_mins, 1.0),
             "_first_observed": txs[-1]["timestamp"],
             "_last_observed": txs[0]["timestamp"],
@@ -209,13 +223,16 @@ class ChainGuardEngine:
         return series, largest, synthetic_row
 
     def _score_feature_row(self, row_dict: dict[str, Any]) -> tuple[float, list[dict[str, Any]], float]:
-        row_df = pd.DataFrame([row_dict])
-        X_mat = build_feature_matrix(row_df, mode="all")
-        prob = float(self.xgb_model.predict_proba(X_mat.values)[:, 1][0])
-        importances = getattr(self.xgb_model, "feature_importances_", np.ones(len(X_mat.columns)))
-        max_imp = max(float(np.max(importances)), 1e-6)
+        assert self.xgb_model is not None
+        feats = build_feature_dict(row_dict)
+        cols = self.feature_columns or FEATURE_COLUMNS
+        row_vec = [feats[c] for c in cols]
+        prob = self.xgb_model.predict_proba_one(row_vec)
+
+        importances = self.xgb_model.feature_importances_ or [1.0] * len(cols)
+        max_imp = max(max((float(x) for x in importances), default=1.0), 1e-6)
         features_list = []
-        for col, val, imp in zip(X_mat.columns, X_mat.iloc[0].values, importances):
+        for col, val, imp in zip(cols, row_vec, importances):
             norm_imp = int(min(100, max(5, (float(imp) / max_imp) * 100)))
             features_list.append(
                 {
@@ -229,8 +246,7 @@ class ChainGuardEngine:
                     "description": f"Computed model feature ({col}).",
                 }
             )
-        tx_freq = float(X_mat["tx_frequency_per_day"].iloc[0])
-        return prob, features_list[:9], tx_freq
+        return prob, features_list[:9], float(feats["tx_frequency_per_day"])
 
     def analyze_wallet(self, address: str) -> dict[str, Any]:
         self.load_all()
@@ -249,12 +265,13 @@ class ChainGuardEngine:
             threshold = 0.50
             outcome = "phishing-associated" if prob >= threshold or forta_match else "no-known-association"
             risk_cat = "High Risk Signal" if prob >= 0.75 else "Elevated Signal" if prob >= threshold else "Low Observed Signal"
-            total_tx = int(fraud_row.get("total transactions (including tnx to create contract", 0) or 0)
-            unique_in = int(fraud_row.get("Unique Received From Addresses", 0) or 0)
-            eth_in = float(fraud_row.get("total ether received", 0.0) or 0.0)
+            total_tx = _to_int(fraud_row.get("total transactions (including tnx to create contract"))
+            unique_in = _to_int(fraud_row.get("Unique Received From Addresses"))
+            eth_in = _to_float(fraud_row.get("total ether received"))
+            flag_val = _to_int(fraud_row.get("FLAG"))
             explanations = [
                 f"XGBoost classifier scored this account at {prob*100:.1f}% risk probability (threshold {threshold*100:.0f}%).",
-                f"Ground-truth corpus record: {'FLAG=1 (Fraud/Phishing)' if int(fraud_row.get('FLAG', 0)) == 1 else 'FLAG=0 (Benign)'} in address_data_combined.csv.",
+                f"Ground-truth corpus record: {'FLAG=1 (Fraud/Phishing)' if flag_val == 1 else 'FLAG=0 (Benign)'} in address_data_combined.csv.",
             ]
             if live_txs:
                 explanations.append(f"Retrieved {len(live_txs)} live Ethereum Mainnet transactions via Blockscout Explorer API.")
@@ -281,7 +298,7 @@ class ChainGuardEngine:
                     "uniqueReceivers": live_row.get("_unique_receivers"),
                     "totalIncomingEth": round(eth_in, 4),
                     "totalOutgoingEth": round(live_row["_eth_out"], 4) if "_eth_out" in live_row else None,
-                    "avgTransferDelayHours": round(float(fraud_row.get("Avg min between sent tnx", 0.0) or 0.0) / 60.0, 2),
+                    "avgTransferDelayHours": round(_to_float(fraud_row.get("Avg min between sent tnx")) / 60.0, 2),
                     "transactionFrequencyPerDay": round(tx_freq, 2),
                 },
                 "historicalLabel": forta_match,
@@ -361,9 +378,7 @@ class ChainGuardEngine:
                 "summary": {k: None for k in ["firstObserved", "lastObserved", "totalTransactions", "incomingTransactions", "outgoingTransactions", "uniqueSenders", "uniqueReceivers", "totalIncomingEth", "totalOutgoingEth", "avgTransferDelayHours", "transactionFrequencyPerDay"]},
                 "historicalLabel": label_info,
                 "features": [],
-                "explanations": [
-                    f"Verified registry match in {label_info['sourceDataset']} (tag: {label_info['tag']}).",
-                ],
+                "explanations": [f"Verified registry match in {label_info['sourceDataset']} (tag: {label_info['tag']})."],
                 "caveat": "Historical label match verified; zero recent transactions returned for feature scoring.",
                 "activitySeries": [],
                 "largestTransfers": [],
@@ -383,9 +398,7 @@ class ChainGuardEngine:
             "summary": {k: None for k in ["firstObserved", "lastObserved", "totalTransactions", "incomingTransactions", "outgoingTransactions", "uniqueSenders", "uniqueReceivers", "totalIncomingEth", "totalOutgoingEth", "avgTransferDelayHours", "transactionFrequencyPerDay"]},
             "historicalLabel": None,
             "features": [],
-            "explanations": [
-                "No phishing label matched across Forta, address_data_combined.csv, or fesevu registries, and zero recent transactions were returned.",
-            ],
+            "explanations": ["No phishing label matched across Forta, address_data_combined.csv, or fesevu registries, and zero recent transactions were returned."],
             "caveat": "Absence of a historical label does not guarantee wallet safety.",
             "activitySeries": [],
             "largestTransfers": [],
@@ -403,7 +416,6 @@ class ChainGuardEngine:
         if graph["nodes"]:
             return graph
 
-        # Live graph construction from Ethereum Mainnet transactions
         live_txs = fetch_live_transactions(address, limit=25)
         if not live_txs:
             return graph
@@ -413,8 +425,7 @@ class ChainGuardEngine:
         edge_agg: dict[tuple[str, str], dict[str, Any]] = {}
 
         for tx in live_txs:
-            s = tx["from"]
-            t = tx["to"]
+            s, t = tx["from"], tx["to"]
             for n in (s, t):
                 if n not in node_stats:
                     cat = "phishing" if (n in self.forta_index or (n in self.fesevu_targets_index and self.fesevu_targets_index[n]["is_scam"] == 1)) else "legitimate" if (n in self.fesevu_targets_index and self.fesevu_targets_index[n]["is_scam"] == 0) else "ordinary"
@@ -476,13 +487,7 @@ class ChainGuardEngine:
         if mode in ("auto", "live"):
             live_rows = fetch_live_transactions(address=address, limit=limit)
             if live_rows:
-                return {
-                    "source": "live-backend",
-                    "total": len(live_rows),
-                    "page": 1,
-                    "pageSize": limit,
-                    "records": live_rows,
-                }
+                return {"source": "live-backend", "total": len(live_rows), "page": 1, "pageSize": limit, "records": live_rows}
             if mode == "live":
                 return {"source": "unavailable", "total": 0, "page": 1, "pageSize": limit, "records": []}
 
@@ -510,13 +515,7 @@ class ChainGuardEngine:
                     "direction": "out" if address and s_addr == address.strip().lower() else "in" if address else None,
                 }
             )
-        return {
-            "source": "historical-dataset",
-            "total": int(len(df)),
-            "page": 1,
-            "pageSize": limit,
-            "records": records,
-        }
+        return {"source": "historical-dataset", "total": int(len(df)), "page": 1, "pageSize": limit, "records": records}
 
 
 engine = ChainGuardEngine()

@@ -16,12 +16,10 @@ _HEALTH_CACHE: dict[str, object] = {"ts": 0.0, "block": None, "supa": False}
 def health():
     engine.load_all()
     loaded = []
-    if engine.rf_model is not None:
-        loaded.append("random_forest")
-    if engine.xgb_model is not None:
-        loaded.append("xgboost")
-    if (settings.REGISTRY_DIR / "gcn.pt").exists() or (engine.evaluation_report and engine.evaluation_report.get("available")):
-        loaded.append("gcn")
+    if engine.evaluation_report and engine.evaluation_report.get("available"):
+        loaded = [m["modelKey"] for m in engine.evaluation_report.get("models", []) if m.get("available")]
+    elif engine.xgb_model is not None:
+        loaded = ["xgboost"]
 
     now_mono = time.monotonic()
     if now_mono - float(_HEALTH_CACHE["ts"]) > 15.0 or _HEALTH_CACHE["block"] is None:
