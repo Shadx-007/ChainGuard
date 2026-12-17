@@ -1,0 +1,28 @@
+version: '3.9'
+services:
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    ports:
+      - '8000:8000'
+    environment:
+      - CORS_ORIGINS=http://localhost:3000
+      - ETHERSCAN_API_KEY=${ETHERSCAN_API_KEY:-}
+      - FASTAPI_BEARER_TOKEN=${FASTAPI_BEARER_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+      - ./ml/models/registry:/app/ml/models/registry
+  web:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - '3000:3000'
+    environment:
+      - FASTAPI_BASE_URL=http://api:8000
+      - NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+    volumes:
+      - .:/app
+    depends_on:
+      - api

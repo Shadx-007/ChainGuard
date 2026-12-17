@@ -1,0 +1,36 @@
+openapi: 3.1.0
+info:
+  title: ChainGuard Threat Intelligence API
+  version: 1.0.0
+  description: Ethereum Phishing Account Detection Using Transaction Graph Features and Machine Learning (DSCE CSE AY 2026-2027)
+paths:
+  /api/v1/health:
+    get:
+      summary: Service & ML model registry health
+      responses:
+        '200':
+          description: Health status JSON
+  /api/v1/wallet/analyze:
+    post:
+      summary: Analyze an Ethereum wallet address
+      responses:
+        '200':
+          description: WalletRiskAnalysis payload
+  /api/v1/wallet/{address}/graph:
+    get:
+      summary: Retrieve k-hop transaction ego graph for wallet
+      responses:
+        '200':
+          description: WalletGraphResponse payload
+  /api/v1/models/metrics:
+    get:
+      summary: Trained Random Forest, XGBoost, and GCN evaluation metrics
+      responses:
+        '200':
+          description: ModelsEvaluationResponse payload
+  /api/v1/datasets:
+    get:
+      summary: Aggregated dataset statistics and provenance register
+      responses:
+        '200':
+          description: DatasetsOverviewResponse payload

@@ -1,0 +1,45 @@
+# Dependencies
+/node_modules
+/apps/*/node_modules
+
+# Next.js & Build
+/.next/
+/apps/*/.next/
+/out/
+/build
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Environment & Secrets (keep .env.example tracked)
+.env*
+!.env.example
+!apps/web/.env.example
+
+# Vercel & TypeScript
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Python & ML Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Large raw datasets & regenerable model binaries (>10MB / 1.9GB raw tx dumps)
+ml/Ethereum-Fraud-Detection-main/Data/Transaction_data/
+ml/Ethereum-Fraud-Detection-main/Data/new_ts_features_only.csv
+data/raw/external/
+data/raw/diam/
+ml/models/registry/*.joblib
+ml/models/registry/*.pt
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/

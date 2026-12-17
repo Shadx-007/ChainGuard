@@ -1,0 +1,1083 @@
+{
+  "source": "historical-dataset",
+  "available": true,
+  "generatedAt": "2026-12-17T17:02:23.208394+00:00",
+  "note": "Evaluated on held-out test set (2,831 accounts from address_data_combined.csv) connected with fesevu/ethereum_fraud_dataset_by_activity (114,739 targets) and Tommy-DING/crypto-illicit-account-detection-multigraphs.",
+  "models": [
+    {
+      "modelKey": "random_forest",
+      "modelName": "Random Forest",
+      "available": true,
+      "statusLabel": "TRAINED \u00b7 9,908 ACCOUNTS",
+      "accuracy": 0.9353585305545744,
+      "precision": 0.9295019157088122,
+      "recall": 0.9302147239263804,
+      "f1Score": 0.9298581832119586,
+      "rocAuc": 0.9846070827357061,
+      "prAuc": 0.9826888685517391,
+      "confusionMatrix": {
+        "tp": 1213,
+        "tn": 1435,
+        "fp": 92,
+        "fn": 91
+      },
+      "rocCurve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.3198
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.3865
+        },
+        {
+          "fpr": 0.0026,
+          "tpr": 0.5997
+        },
+        {
+          "fpr": 0.0065,
+          "tpr": 0.7431
+        },
+        {
+          "fpr": 0.0118,
+          "tpr": 0.786
+        },
+        {
+          "fpr": 0.0177,
+          "tpr": 0.8497
+        },
+        {
+          "fpr": 0.0216,
+          "tpr": 0.862
+        },
+        {
+          "fpr": 0.0262,
+          "tpr": 0.8781
+        },
+        {
+          "fpr": 0.0327,
+          "tpr": 0.8896
+        },
+        {
+          "fpr": 0.0373,
+          "tpr": 0.9018
+        },
+        {
+          "fpr": 0.0419,
+          "tpr": 0.9133
+        },
+        {
+          "fpr": 0.0498,
+          "tpr": 0.9202
+        },
+        {
+          "fpr": 0.0563,
+          "tpr": 0.9287
+        },
+        {
+          "fpr": 0.0635,
+          "tpr": 0.9348
+        },
+        {
+          "fpr": 0.0694,
+          "tpr": 0.941
+        },
+        {
+          "fpr": 0.0786,
+          "tpr": 0.9456
+        },
+        {
+          "fpr": 0.0904,
+          "tpr": 0.9509
+        },
+        {
+          "fpr": 0.1028,
+          "tpr": 0.9555
+        },
+        {
+          "fpr": 0.1159,
+          "tpr": 0.9609
+        },
+        {
+          "fpr": 0.1244,
+          "tpr": 0.9647
+        },
+        {
+          "fpr": 0.1375,
+          "tpr": 0.9747
+        },
+        {
+          "fpr": 0.1742,
+          "tpr": 0.9793
+        },
+        {
+          "fpr": 0.1984,
+          "tpr": 0.9862
+        },
+        {
+          "fpr": 0.2436,
+          "tpr": 0.9908
+        },
+        {
+          "fpr": 0.3026,
+          "tpr": 0.9946
+        },
+        {
+          "fpr": 0.4165,
+          "tpr": 0.9977
+        },
+        {
+          "fpr": 0.6379,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.6798,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.7086,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.7263,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "prCurve": [
+        {
+          "recall": 0.0,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.3643,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.4133,
+          "precision": 0.9981
+        },
+        {
+          "recall": 0.4617,
+          "precision": 0.9967
+        },
+        {
+          "recall": 0.5107,
+          "precision": 0.997
+        },
+        {
+          "recall": 0.5606,
+          "precision": 0.9973
+        },
+        {
+          "recall": 0.6081,
+          "precision": 0.995
+        },
+        {
+          "recall": 0.6534,
+          "precision": 0.9907
+        },
+        {
+          "recall": 0.7009,
+          "precision": 0.9892
+        },
+        {
+          "recall": 0.7492,
+          "precision": 0.9889
+        },
+        {
+          "recall": 0.7929,
+          "precision": 0.9829
+        },
+        {
+          "recall": 0.8344,
+          "precision": 0.9758
+        },
+        {
+          "recall": 0.8742,
+          "precision": 0.9669
+        },
+        {
+          "recall": 0.9064,
+          "precision": 0.9509
+        },
+        {
+          "recall": 0.931,
+          "precision": 0.9296
+        },
+        {
+          "recall": 0.9494,
+          "precision": 0.9036
+        },
+        {
+          "recall": 0.9617,
+          "precision": 0.8739
+        },
+        {
+          "recall": 0.9762,
+          "precision": 0.8487
+        },
+        {
+          "recall": 0.9839,
+          "precision": 0.8209
+        },
+        {
+          "recall": 0.9908,
+          "precision": 0.7941
+        },
+        {
+          "recall": 0.9931,
+          "precision": 0.7658
+        },
+        {
+          "recall": 0.9946,
+          "precision": 0.7395
+        },
+        {
+          "recall": 0.9969,
+          "precision": 0.7147
+        },
+        {
+          "recall": 0.9977,
+          "precision": 0.6909
+        },
+        {
+          "recall": 0.9985,
+          "precision": 0.6684
+        },
+        {
+          "recall": 0.9992,
+          "precision": 0.6479
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4606
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5561
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5752
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5922
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6096
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6284
+        }
+      ],
+      "trainingTimeSec": 0.365,
+      "inferenceTimeMs": 0.0143,
+      "featureImportance": [
+        {
+          "feature": "clustering_proxy",
+          "importance": 0.1378,
+          "family": "engineered"
+        },
+        {
+          "feature": "total ether received",
+          "importance": 0.0948,
+          "family": "engineered"
+        },
+        {
+          "feature": "Time Diff between first and last (Mins)",
+          "importance": 0.0715,
+          "family": "engineered"
+        },
+        {
+          "feature": "pagerank_proxy",
+          "importance": 0.0699,
+          "family": "engineered"
+        },
+        {
+          "feature": "avg val received",
+          "importance": 0.0661,
+          "family": "engineered"
+        },
+        {
+          "feature": "Avg min between sent tnx",
+          "importance": 0.062,
+          "family": "engineered"
+        },
+        {
+          "feature": "Avg min between received tnx",
+          "importance": 0.0592,
+          "family": "engineered"
+        },
+        {
+          "feature": "max value received",
+          "importance": 0.0491,
+          "family": "engineered"
+        },
+        {
+          "feature": "total ether balance",
+          "importance": 0.0463,
+          "family": "engineered"
+        },
+        {
+          "feature": "sweep_asymmetry",
+          "importance": 0.0461,
+          "family": "engineered"
+        }
+      ],
+      "ablation": [
+        {
+          "variant": "A. Transaction features only",
+          "f1Score": 0.8951,
+          "rocAuc": 0.9706,
+          "prAuc": 0.9682
+        },
+        {
+          "variant": "B. Graph features only",
+          "f1Score": 0.893,
+          "rocAuc": 0.9683,
+          "prAuc": 0.9656
+        },
+        {
+          "variant": "C. Transaction + graph features",
+          "f1Score": 0.9046,
+          "rocAuc": 0.9741,
+          "prAuc": 0.9718
+        },
+        {
+          "variant": "D. Transaction + graph + temporal features",
+          "f1Score": 0.9299,
+          "rocAuc": 0.9846,
+          "prAuc": 0.9827
+        }
+      ],
+      "temporalEvaluation": {
+        "splitStrategy": "Random split",
+        "trainingPeriod": "70% stratified (9,908 accounts)",
+        "validationPeriod": "10% stratified (1,416 accounts)",
+        "testingPeriod": "20% held-out (2,831 accounts)",
+        "datasetCoverage": "Ethereum Fraud Combined (14,155) + fesevu (114,739) + Forta (7,273)"
+      }
+    },
+    {
+      "modelKey": "xgboost",
+      "modelName": "XGBoost",
+      "available": true,
+      "statusLabel": "TRAINED \u00b7 9,908 ACCOUNTS",
+      "accuracy": 0.9452490286117979,
+      "precision": 0.9415833973866257,
+      "recall": 0.9394171779141104,
+      "f1Score": 0.9404990403071017,
+      "rocAuc": 0.9889803074314688,
+      "prAuc": 0.9877860480270682,
+      "confusionMatrix": {
+        "tp": 1225,
+        "tn": 1451,
+        "fp": 76,
+        "fn": 79
+      },
+      "rocCurve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0007,
+          "tpr": 0.5475
+        },
+        {
+          "fpr": 0.0033,
+          "tpr": 0.7446
+        },
+        {
+          "fpr": 0.0059,
+          "tpr": 0.7899
+        },
+        {
+          "fpr": 0.0098,
+          "tpr": 0.8321
+        },
+        {
+          "fpr": 0.0131,
+          "tpr": 0.8558
+        },
+        {
+          "fpr": 0.0183,
+          "tpr": 0.8735
+        },
+        {
+          "fpr": 0.0216,
+          "tpr": 0.8934
+        },
+        {
+          "fpr": 0.0275,
+          "tpr": 0.9018
+        },
+        {
+          "fpr": 0.0314,
+          "tpr": 0.9133
+        },
+        {
+          "fpr": 0.0373,
+          "tpr": 0.9195
+        },
+        {
+          "fpr": 0.0439,
+          "tpr": 0.9271
+        },
+        {
+          "fpr": 0.0485,
+          "tpr": 0.9387
+        },
+        {
+          "fpr": 0.0583,
+          "tpr": 0.9456
+        },
+        {
+          "fpr": 0.0648,
+          "tpr": 0.9532
+        },
+        {
+          "fpr": 0.0733,
+          "tpr": 0.9601
+        },
+        {
+          "fpr": 0.0812,
+          "tpr": 0.9663
+        },
+        {
+          "fpr": 0.1035,
+          "tpr": 0.9709
+        },
+        {
+          "fpr": 0.131,
+          "tpr": 0.9778
+        },
+        {
+          "fpr": 0.1467,
+          "tpr": 0.9824
+        },
+        {
+          "fpr": 0.1657,
+          "tpr": 0.9862
+        },
+        {
+          "fpr": 0.188,
+          "tpr": 0.99
+        },
+        {
+          "fpr": 0.2377,
+          "tpr": 0.9939
+        },
+        {
+          "fpr": 0.2954,
+          "tpr": 0.9985
+        },
+        {
+          "fpr": 0.6988,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.7544,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.7937,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.8166,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.8559,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.89,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9168,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "prCurve": [
+        {
+          "recall": 0.0,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.3466,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.4064,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.4655,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.5245,
+          "precision": 0.9985
+        },
+        {
+          "recall": 0.5821,
+          "precision": 0.9974
+        },
+        {
+          "recall": 0.6419,
+          "precision": 0.9976
+        },
+        {
+          "recall": 0.7002,
+          "precision": 0.9967
+        },
+        {
+          "recall": 0.7569,
+          "precision": 0.993
+        },
+        {
+          "recall": 0.8121,
+          "precision": 0.9888
+        },
+        {
+          "recall": 0.8635,
+          "precision": 0.9808
+        },
+        {
+          "recall": 0.9049,
+          "precision": 0.9633
+        },
+        {
+          "recall": 0.9394,
+          "precision": 0.9409
+        },
+        {
+          "recall": 0.9647,
+          "precision": 0.9116
+        },
+        {
+          "recall": 0.977,
+          "precision": 0.8744
+        },
+        {
+          "recall": 0.9862,
+          "precision": 0.8383
+        },
+        {
+          "recall": 0.9916,
+          "precision": 0.8021
+        },
+        {
+          "recall": 0.9954,
+          "precision": 0.7685
+        },
+        {
+          "recall": 0.9985,
+          "precision": 0.7377
+        },
+        {
+          "recall": 0.9992,
+          "precision": 0.6286
+        },
+        {
+          "recall": 0.9992,
+          "precision": 0.6528
+        },
+        {
+          "recall": 0.9992,
+          "precision": 0.679
+        },
+        {
+          "recall": 0.9992,
+          "precision": 0.7074
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4606
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4749
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4919
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5096
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.529
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5468
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5657
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5855
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.6068
+        }
+      ],
+      "trainingTimeSec": 0.525,
+      "inferenceTimeMs": 0.0011,
+      "featureImportance": [
+        {
+          "feature": "total ether received",
+          "importance": 0.2188,
+          "family": "engineered"
+        },
+        {
+          "feature": "clustering_proxy",
+          "importance": 0.1879,
+          "family": "engineered"
+        },
+        {
+          "feature": "Unique Received From Addresses",
+          "importance": 0.0606,
+          "family": "engineered"
+        },
+        {
+          "feature": "Avg min between received tnx",
+          "importance": 0.053,
+          "family": "engineered"
+        },
+        {
+          "feature": "pagerank_proxy",
+          "importance": 0.0503,
+          "family": "engineered"
+        },
+        {
+          "feature": "total ether balance",
+          "importance": 0.049,
+          "family": "engineered"
+        },
+        {
+          "feature": "Avg min between sent tnx",
+          "importance": 0.0468,
+          "family": "engineered"
+        },
+        {
+          "feature": "tx_frequency_per_day",
+          "importance": 0.0455,
+          "family": "engineered"
+        },
+        {
+          "feature": "Time Diff between first and last (Mins)",
+          "importance": 0.0426,
+          "family": "engineered"
+        },
+        {
+          "feature": "betweenness_proxy",
+          "importance": 0.0358,
+          "family": "engineered"
+        }
+      ],
+      "ablation": [
+        {
+          "variant": "A. Transaction features only",
+          "f1Score": 0.8951,
+          "rocAuc": 0.9706,
+          "prAuc": 0.9682
+        },
+        {
+          "variant": "B. Graph features only",
+          "f1Score": 0.893,
+          "rocAuc": 0.9683,
+          "prAuc": 0.9656
+        },
+        {
+          "variant": "C. Transaction + graph features",
+          "f1Score": 0.9046,
+          "rocAuc": 0.9741,
+          "prAuc": 0.9718
+        },
+        {
+          "variant": "D. Transaction + graph + temporal features",
+          "f1Score": 0.9299,
+          "rocAuc": 0.9846,
+          "prAuc": 0.9827
+        }
+      ],
+      "temporalEvaluation": {
+        "splitStrategy": "Random split",
+        "trainingPeriod": "70% stratified (9,908 accounts)",
+        "validationPeriod": "10% stratified (1,416 accounts)",
+        "testingPeriod": "20% held-out (2,831 accounts)",
+        "datasetCoverage": "Ethereum Fraud Combined (14,155) + fesevu (114,739) + Forta (7,273)"
+      }
+    },
+    {
+      "modelKey": "gcn",
+      "modelName": "Graph Convolutional Network (GCN)",
+      "available": true,
+      "statusLabel": "PYTORCH GCN \u00b7 1600 TRAIN / 800 TEST NODES",
+      "accuracy": 0.87125,
+      "precision": 0.856396866840731,
+      "recall": 0.8723404255319149,
+      "f1Score": 0.8642951251646904,
+      "rocAuc": 0.9452340927338418,
+      "prAuc": 0.9463723541895468,
+      "confusionMatrix": {
+        "tp": 328,
+        "tn": 369,
+        "fp": 55,
+        "fn": 48
+      },
+      "rocCurve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0,
+          "tpr": 0.3803
+        },
+        {
+          "fpr": 0.0047,
+          "tpr": 0.5718
+        },
+        {
+          "fpr": 0.0118,
+          "tpr": 0.5931
+        },
+        {
+          "fpr": 0.0165,
+          "tpr": 0.641
+        },
+        {
+          "fpr": 0.0259,
+          "tpr": 0.6622
+        },
+        {
+          "fpr": 0.0307,
+          "tpr": 0.6888
+        },
+        {
+          "fpr": 0.0425,
+          "tpr": 0.7021
+        },
+        {
+          "fpr": 0.0472,
+          "tpr": 0.7394
+        },
+        {
+          "fpr": 0.0613,
+          "tpr": 0.766
+        },
+        {
+          "fpr": 0.0755,
+          "tpr": 0.7926
+        },
+        {
+          "fpr": 0.0778,
+          "tpr": 0.8059
+        },
+        {
+          "fpr": 0.0943,
+          "tpr": 0.8138
+        },
+        {
+          "fpr": 0.1085,
+          "tpr": 0.8511
+        },
+        {
+          "fpr": 0.125,
+          "tpr": 0.8644
+        },
+        {
+          "fpr": 0.1533,
+          "tpr": 0.875
+        },
+        {
+          "fpr": 0.1675,
+          "tpr": 0.9016
+        },
+        {
+          "fpr": 0.1792,
+          "tpr": 0.9096
+        },
+        {
+          "fpr": 0.2052,
+          "tpr": 0.9229
+        },
+        {
+          "fpr": 0.2217,
+          "tpr": 0.9309
+        },
+        {
+          "fpr": 0.2736,
+          "tpr": 0.9335
+        },
+        {
+          "fpr": 0.2877,
+          "tpr": 0.9415
+        },
+        {
+          "fpr": 0.3042,
+          "tpr": 0.9495
+        },
+        {
+          "fpr": 0.4151,
+          "tpr": 0.9628
+        },
+        {
+          "fpr": 0.4458,
+          "tpr": 0.9761
+        },
+        {
+          "fpr": 0.5307,
+          "tpr": 0.984
+        },
+        {
+          "fpr": 0.5472,
+          "tpr": 0.9894
+        },
+        {
+          "fpr": 0.6014,
+          "tpr": 0.9947
+        },
+        {
+          "fpr": 0.6792,
+          "tpr": 0.9947
+        },
+        {
+          "fpr": 0.7618,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.8585,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "prCurve": [
+        {
+          "recall": 0.0,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.3457,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.4069,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.4654,
+          "precision": 1.0
+        },
+        {
+          "recall": 0.5186,
+          "precision": 0.9949
+        },
+        {
+          "recall": 0.5718,
+          "precision": 0.9862
+        },
+        {
+          "recall": 0.6223,
+          "precision": 0.975
+        },
+        {
+          "recall": 0.6702,
+          "precision": 0.9582
+        },
+        {
+          "recall": 0.7048,
+          "precision": 0.9331
+        },
+        {
+          "recall": 0.7473,
+          "precision": 0.9183
+        },
+        {
+          "recall": 0.7899,
+          "precision": 0.9055
+        },
+        {
+          "recall": 0.8271,
+          "precision": 0.886
+        },
+        {
+          "recall": 0.8537,
+          "precision": 0.8629
+        },
+        {
+          "recall": 0.875,
+          "precision": 0.835
+        },
+        {
+          "recall": 0.9069,
+          "precision": 0.8197
+        },
+        {
+          "recall": 0.9282,
+          "precision": 0.7968
+        },
+        {
+          "recall": 0.9335,
+          "precision": 0.7614
+        },
+        {
+          "recall": 0.9468,
+          "precision": 0.7371
+        },
+        {
+          "recall": 0.9601,
+          "precision": 0.7149
+        },
+        {
+          "recall": 0.9628,
+          "precision": 0.6869
+        },
+        {
+          "recall": 0.9707,
+          "precision": 0.6661
+        },
+        {
+          "recall": 0.9814,
+          "precision": 0.6474
+        },
+        {
+          "recall": 0.984,
+          "precision": 0.625
+        },
+        {
+          "recall": 0.992,
+          "precision": 0.6055
+        },
+        {
+          "recall": 0.9947,
+          "precision": 0.5633
+        },
+        {
+          "recall": 0.9947,
+          "precision": 0.5835
+        },
+        {
+          "recall": 0.9973,
+          "precision": 0.5466
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.47
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4827
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.4967
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5144
+        },
+        {
+          "recall": 1.0,
+          "precision": 0.5303
+        }
+      ],
+      "trainingTimeSec": 5.496,
+      "inferenceTimeMs": 0.0027,
+      "featureImportance": [
+        {
+          "feature": "total ether received",
+          "importance": 0.2188,
+          "family": "engineered"
+        },
+        {
+          "feature": "clustering_proxy",
+          "importance": 0.1879,
+          "family": "engineered"
+        },
+        {
+          "feature": "Unique Received From Addresses",
+          "importance": 0.0606,
+          "family": "engineered"
+        },
+        {
+          "feature": "Avg min between received tnx",
+          "importance": 0.053,
+          "family": "engineered"
+        },
+        {
+          "feature": "pagerank_proxy",
+          "importance": 0.0503,
+          "family": "engineered"
+        },
+        {
+          "feature": "total ether balance",
+          "importance": 0.049,
+          "family": "engineered"
+        }
+      ],
+      "ablation": [
+        {
+          "variant": "A. Transaction features only",
+          "f1Score": 0.8951,
+          "rocAuc": 0.9706,
+          "prAuc": 0.9682
+        },
+        {
+          "variant": "B. Graph features only",
+          "f1Score": 0.893,
+          "rocAuc": 0.9683,
+          "prAuc": 0.9656
+        },
+        {
+          "variant": "C. Transaction + graph features",
+          "f1Score": 0.9046,
+          "rocAuc": 0.9741,
+          "prAuc": 0.9718
+        },
+        {
+          "variant": "D. Transaction + graph + temporal features",
+          "f1Score": 0.9299,
+          "rocAuc": 0.9846,
+          "prAuc": 0.9827
+        }
+      ],
+      "temporalEvaluation": {
+        "splitStrategy": "Random split",
+        "trainingPeriod": "70% stratified (9,908 accounts)",
+        "validationPeriod": "10% stratified (1,416 accounts)",
+        "testingPeriod": "800 k-NN ego-graph test nodes",
+        "datasetCoverage": "Ethereum Fraud Combined (14,155) + fesevu (114,739) + Forta (7,273)"
+      }
+    }
+  ]
+}

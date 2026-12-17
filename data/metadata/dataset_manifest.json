@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-17T17:02:14.699093+00:00",
+  "sources": {
+    "fesevu_huggingface": {
+      "repo": "fesevu/ethereum_fraud_dataset_by_activity",
+      "targets_count": 114739,
+      "scam_count": 54653,
+      "benign_count": 60086,
+      "edges_sample_count": 31979,
+      "streamed_tx_count": 1500,
+      "targets_path": "C:\\Users\\vikra\\Downloads\\chain-guard-ethereum-phishing-detection\\data\\raw\\external\\fesevu\\targets_global.parquet",
+      "edges_path": "C:\\Users\\vikra\\Downloads\\chain-guard-ethereum-phishing-detection\\data\\raw\\external\\fesevu\\edges_2015_08.parquet",
+      "tx_sample_path": "C:\\Users\\vikra\\Downloads\\chain-guard-ethereum-phishing-detection\\data\\raw\\external\\fesevu\\transactions_sample.parquet"
+    },
+    "tommy_ding_diam_huggingface": {
+      "repo": "Tommy-DING/crypto-illicit-account-detection-multigraphs",
+      "subset": "EthereumP_graph_dict.npz",
+      "downloaded": false
+    },
+    "ethereum_fraud_combined_csv": {
+      "rows": 14155,
+      "fraud_count": 6518,
+      "benign_count": 7637
+    },
+    "forta_labelled_datasets": {
+      "unique_addresses": 7273
+    }
+  }
+}
